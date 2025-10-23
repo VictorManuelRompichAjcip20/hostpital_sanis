@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Médico - Hospital Sanitas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+
+        .patients-table {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-view:hover {
+            background: #764ba2;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            background: #764ba2;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Patient detail view */
+        .patient-detail {
+            display: none;
+        }
+
+        .patient-detail.active {
+            display: block;
+        }
+
+        .back-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+
+        .patient-info {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab:hover {
+            background: #f5f7fa;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .history-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .data-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .data-item strong {
+            color: #667eea;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Hospital Sanitas - Portal del Médico</h1>
+        <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <div class="container">
+        <!-- Lista de pacientes -->
+        <div id="patientsList">
+            <div class="welcome-card">
+                <div>
+                    <h2>Gestión de Pacientes</h2>
+                    <p>Administra los historiales médicos de tus pacientes</p>
+                </div>
+                <button class="btn-primary" onclick="openAddPatientModal()">+ Agregar Paciente</button>
+            </div>
+
+            <div class="patients-table">
+                <h3>Lista de Pacientes</h3>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, identificación o email..." onkeyup="filterPatients()">
+                </div>
+
+                <table id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Identificación</th>
+                            <th>Nombre Completo</th>
+                            <th>Fecha Nacimiento</th>
+                            <th>Teléfono</th>
+                            <th>Email</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Cargando pacientes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Vista de detalle del paciente -->
+        <div id="patientDetail" class="patient-detail">
+            <button class="back-button" onclick="backToList()">← Volver a la lista</button>
+            
+            <div class="patient-info" id="patientInfoCard"></div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('alergias')">🚨 Alergias</button>
+                <button class="tab" onclick="showTab('enfermedades')">🏥 Enfermedades</button>
+                <button class="tab" onclick="showTab('cirugias')">🔪 Cirugías</button>
+                <button class="tab" onclick="showTab('vacunas')">💉 Vacunas</button>
+                <button class="tab" onclick="showTab('medicamentos')">💊 Medicamentos</button>
+                <button class="tab" onclick="showTab('habitos')">🏃 Hábitos</button>
+                <button class="tab" onclick="showTab('antecedentes')">👨‍👩‍👧 Antecedentes Familiares</button>
+                <button class="tab" onclick="showTab('archivos')">📄 Archivos</button>
+            </div>
+
+            <div class="history-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 id="historyTitle">Alergias</h3>
+                    <button class="btn-add" onclick="openAddDataModal()">+ Agregar</button>
+                </div>
+                <div id="historyContent">Cargando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar paciente -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Paciente</h2>
+                <span class="close" onclick="closeAddPatientModal()">&times;</span>
+            </div>
+
+            <div id="modalAlert" class="alert"></div>
+
+            <form id="addPatientForm" onsubmit="submitNewPatient(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombres *</label>
+                        <input type="text" name="nombres" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Apellidos *</label>
+                        <input type="text" name="apellidos" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Identificación *</label>
+                        <input type="text" name="identificacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Nacimiento *</label>
+                        <input type="date" name="fecha_nacimiento" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Género</label>
+                        <select name="genero">
+                            <option value="">Seleccionar...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" name="telefono">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña *</label>
+                    <input type="password" name="contrasena" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <textarea name="direccion" rows="2"></textarea>
+                </div>
+
+                <h4 style="margin-top: 20px; margin-bottom: 15px; color: #667eea;">Contacto de Emergencia</h4>
+
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" name="contacto_emergencia_nombre">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" name="contacto_emergencia_telefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Relación</label>
+                        <input type="text" name="contacto_emergencia_relacion" placeholder="Ej: Esposo/a, Hijo/a">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Registrar Paciente</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para agregar datos médicos -->
+    <div id="addDataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="addDataTitle">Agregar Información</h2>
+                <span class="close" onclick="closeAddDataModal()">&times;</span>
+            </div>
+
+            <div id="addDataAlert" class="alert"></div>
+
+            <form id="addDataForm" onsubmit="submitMedicalData(event)">
+                <div id="formFields"></div>
+                <button type="submit" class="btn-submit">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allPatients = [];
+        let currentPatientId = null;
+        let currentTab = 'alergias';
+
+        async function loadPatients() {
+            try {
+                const response = await fetch('/pacientes');
+                const data = await response.json();
+
+                if (data.success && data.pacientes.length > 0) {
+                    allPatients = data.pacientes;
+                    displayPatients(allPatients);
+                } else {
+                    document.getElementById('patientsBody').innerHTML = '<tr><td colspan="7" style="text-align: center;">No hay pacientes registrados</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error al cargar pacientes:', error);
+                document.getElementById('patientsBody').innerHTML = '<tr><td colspan="7" style="text-align: center;">Error al cargar pacientes</td></tr>';
+            }
+        }
+
+        function displayPatients(patients) {
+            const tbody = document.getElementById('patientsBody');
+            tbody.innerHTML = '';
+            
+            patients.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.identificacion}</td>
+                        <td>${p.nombres} ${p.apellidos}</td>
+                        <td>${p.fecha_nacimiento}</td>
+                        <td>${p.telefono || 'N/A'}</td>
+                        <td>${p.email}</td>
+                        <td>
+                            <button class="btn-view" onclick="viewPatient(${p.id})">Ver Historial</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterPatients() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allPatients.filter(p => 
+                p.nombres.toLowerCase().includes(searchTerm) ||
+                p.apellidos.toLowerCase().includes(searchTerm) ||
+                p.identificacion.toLowerCase().includes(searchTerm) ||
+                p.email.toLowerCase().includes(searchTerm)
+            );
+            displayPatients(filtered);
+        }
+
+        async function viewPatient(pacienteId) {
+            currentPatientId = pacienteId;
+            
+            // Ocultar lista, mostrar detalle
+            document.getElementById('patientsList').style.display = 'none';
+            document.getElementById('patientDetail').classList.add('active');
+
+            // Cargar información del paciente
+            await loadPatientInfo(pacienteId);
+            
+            // Cargar historial por defecto (alergias)
+            currentTab = 'alergias';
+            await loadHistoryTab('alergias');
+        }
+
+        async function loadPatientInfo(pacienteId) {
+            try {
+                const response = await fetch(`/pacientes/${pacienteId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const p = data.paciente;
+                    document.getElementById('patientInfoCard').innerHTML = `
+                        <h2>${p.nombres} ${p.apellidos}</h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px;">
+                            <div><strong>ID:</strong> ${p.id}</div>
+                            <div><strong>Identificación:</strong> ${p.identificacion}</div>
+                            <div><strong>Fecha Nacimiento:</strong> ${p.fecha_nacimiento}</div>
+                            <div><strong>Género:</strong> ${p.genero || 'N/A'}</div>
+                            <div><strong>Teléfono:</strong> ${p.telefono || 'N/A'}</div>
+                            <div><strong>Email:</strong> ${p.email}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error al cargar información del paciente:', error);
+            }
+        }
+
+        async function showTab(tab) {
+            currentTab = tab;
+            
+            // Actualizar tabs activos
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            await loadHistoryTab(tab);
+        }
+
+        async function loadHistoryTab(tab) {
+            const titles = {
+                'alergias': 'Alergias',
+                'enfermedades': 'Enfermedades',
+                'cirugias': 'Cirugías',
+                'vacunas': 'Vacunas',
+                'medicamentos': 'Medicamentos',
+                'habitos': 'Hábitos de Salud',
+                'antecedentes': 'Antecedentes Familiares',
+                'archivos': 'Archivos Médicos'
+            };
+
+            document.getElementById('historyTitle').textContent = titles[tab];
+            document.getElementById('historyContent').innerHTML = 'Cargando...';
+
+            try {
+                const endpoint = tab === 'antecedentes' ? 'antecedentes-familiares' : tab;
+                const response = await fetch(`/pacientes/${currentPatientId}/${endpoint}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    displayHistoryData(tab, data);
+                } else {
+                    document.getElementById('historyContent').innerHTML = '<p>Error al cargar datos</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('historyContent').innerHTML = '<p>Error de conexión</p>';
+            }
+        }
+
+        function displayHistoryData(tab, data) {
+            const content = document.getElementById('historyContent');
+            let html = '';
+
+            const dataKey = tab === 'antecedentes' ? 'antecedentes_familiares' : tab;
+            const items = data[dataKey] || [];
+
+            if (items.length === 0) {
+                html = '<p>No hay registros</p>';
+            } else {
+                items.forEach(item => {
+                    html += '<div class="data-item">';
+                    
+                    if (tab === 'alergias') {
+                        html += `<strong>${item.nombre}</strong><br>
+                                Tipo: ${item.tipo || 'N/A'} | Severidad: ${item.severidad || 'N/A'}<br>
+                                Reacción: ${item.reaccion || 'N/A'}<br>
+                                ${item.notas ? 'Notas: ' + item.notas : ''}`;
+                    } else if (tab === 'enfermedades') {
+                        html += `<strong>${item.nombre}</strong><br>
+                                Estado: ${item.estado} | Tipo: ${item.tipo || 'N/A'}<br>
+                                Diagnóstico: ${item.fecha_diagnostico || 'N/A'}<br>
+                                ${item.tratamiento ? 'Tratamiento: ' + item.tratamiento : ''}`;
+                    } else if (tab === 'cirugias') {
+                        html += `<strong>${item.nombre}</strong><br>
+                                Fecha: ${item.fecha_cirugia}<br>
+                                Hospital: ${item.hospital || 'N/A'}<br>
+                                Cirujano: ${item.cirujano || 'N/A'}`;
+                    } else if (tab === 'vacunas') {
+                        html += `<strong>${item.nombre}</strong><br>
+                                Fecha: ${item.fecha_aplicacion} | Dosis: ${item.dosis || 'N/A'}<br>
+                                ${item.proxima_dosis ? 'Próxima dosis: ' + item.proxima_dosis : ''}`;
+                    } else if (tab === 'medicamentos') {
+                        html += `<strong>${item.nombre}</strong><br>
+                                Dosis: ${item.dosis || 'N/A'} | Frecuencia: ${item.frecuencia || 'N/A'}<br>
+                                Vía: ${item.via_administracion || 'N/A'}<br>
+                                Inicio: ${item.fecha_inicio || 'N/A'}`;
+                    } else if (tab === 'habitos') {
+                        html += `<strong>${item.tipo}</strong><br>
+                                ${item.descripcion || ''}<br>
+                                Frecuencia: ${item.frecuencia || 'N/A'}`;
+                    } else if (tab === 'antecedentes') {
+                        html += `<strong>${item.parentesco}: ${item.enfermedad}</strong><br>
+                                Estado: ${item.estado || 'N/A'}<br>
+                                ${item.edad_diagnostico ? 'Edad de diagnóstico: ' + item.edad_diagnostico : ''}`;
+                    } else if (tab === 'archivos') {
+                        html += `<strong>${item.nombre_archivo}</strong><br>
+                                Categoría: ${item.categoria} | Tamaño: ${item.tamano_kb && !isNaN(item.tamano_kb) ? parseFloat(item.tamano_kb).toFixed(2) + ' KB' : 'N/A'}<br>
+                                Fecha: ${item.fecha_subida}<br>
+                                <a href="/archivos/${item.id}/download" style="color: #667eea;">Descargar</a>`;
+                    }
+                    
+                    html += '</div>';
+                });
+            }
+
+            content.innerHTML = html;
+        }
+
+        function backToList() {
+            document.getElementById('patientDetail').classList.remove('active');
+            document.getElementById('patientsList').style.display = 'block';
+            currentPatientId = null;
+            loadPatients();
+        }
+
+        // Modal functions
+        function openAddPatientModal() {
+            document.getElementById('addPatientModal').style.display = 'block';
+        }
+
+        function closeAddPatientModal() {
+            document.getElementById('addPatientModal').style.display = 'none';
+            document.getElementById('addPatientForm').reset();
+            document.getElementById('modalAlert').style.display = 'none';
+        }
+
+        async function submitNewPatient(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                const alert = document.getElementById('modalAlert');
+
+                if (result.success) {
+                    alert.className = 'alert alert-success';
+                    alert.textContent = 'Paciente registrado exitosamente';
+                    alert.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        closeAddPatientModal();
+                        loadPatients();
+                    }, 2000);
+                } else {
+                    alert.className = 'alert alert-error';
+                    alert.textContent = result.message;
+                    alert.style.display = 'block';
+                }
+            } catch (error) {
+                const alert = document.getElementById('modalAlert');
+                alert.className = 'alert alert-error';
+                alert.textContent = 'Error de conexión';
+                alert.style.display = 'block';
+            }
+        }
+
+        function openAddDataModal() {
+            const modal = document.getElementById('addDataModal');
+            const title = document.getElementById('addDataTitle');
+            const formFields = document.getElementById('formFields');
+
+            const titles = {
+                'alergias': 'Agregar Alergia',
+                'enfermedades': 'Agregar Enfermedad',
+                'cirugias': 'Agregar Cirugía',
+                'vacunas': 'Agregar Vacuna',
+                'medicamentos': 'Agregar Medicamento',
+                'habitos': 'Agregar Hábito',
+                'antecedentes': 'Agregar Antecedente Familiar',
+                'archivos': 'Subir Archivo'
+            };
+
+            title.textContent = titles[currentTab];
+            formFields.innerHTML = getFormFieldsForTab(currentTab);
+            modal.style.display = 'block';
+        }
+
+        function closeAddDataModal() {
+            document.getElementById('addDataModal').style.display = 'none';
+            document.getElementById('addDataForm').reset();
+            document.getElementById('addDataAlert').style.display = 'none';
+        }
+
+        function getFormFieldsForTab(tab) {
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (tab === 'alergias') {
+                return `
+                    <div class="form-group">
+                        <label>Nombre de la Alergia *</label>
+                        <input type="text" name="nombre" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select name="tipo">
+                                <option value="">Seleccionar...</option>
+                                <option value="Medicamento">Medicamento</option>
+                                <option value="Alimento">Alimento</option>
+                                <option value="Ambiental">Ambiental</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Severidad</label>
+                            <select name="severidad">
+                                <option value="">Seleccionar...</option>
+                                <option value="Leve">Leve</option>
+                                <option value="Moderada">Moderada</option>
+                                <option value="Severa">Severa</option>
+                                <option value="Mortal">Mortal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Reacción</label>
+                        <textarea name="reaccion" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Diagnóstico</label>
+                        <input type="date" name="fecha_diagnostico" max="${today}">
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'enfermedades') {
+                return `
+                    <div class="form-group">
+                        <label>Nombre de la Enfermedad *</label>
+                        <input type="text" name="nombre" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select name="tipo">
+                                <option value="">Seleccionar...</option>
+                                <option value="Crónica">Crónica</option>
+                                <option value="Aguda">Aguda</option>
+                                <option value="Infecciosa">Infecciosa</option>
+                                <option value="Genética">Genética</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select name="estado">
+                                <option value="activa">Activa</option>
+                                <option value="controlada">Controlada</option>
+                                <option value="curada">Curada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Diagnóstico</label>
+                        <input type="date" name="fecha_diagnostico" max="${today}">
+                    </div>
+                    <div class="form-group">
+                        <label>Tratamiento</label>
+                        <textarea name="tratamiento" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'medicamentos') {
+                return `
+                    <div class="form-group">
+                        <label>Nombre del Medicamento *</label>
+                        <input type="text" name="nombre" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dosis</label>
+                            <input type="text" name="dosis" placeholder="Ej: 500mg">
+                        </div>
+                        <div class="form-group">
+                            <label>Frecuencia</label>
+                            <input type="text" name="frecuencia" placeholder="Ej: Cada 8 horas">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Vía de Administración</label>
+                            <select name="via_administracion">
+                                <option value="">Seleccionar...</option>
+                                <option value="Oral">Oral</option>
+                                <option value="Intravenosa">Intravenosa</option>
+                                <option value="Intramuscular">Intramuscular</option>
+                                <option value="Tópica">Tópica</option>
+                                <option value="Subcutánea">Subcutánea</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Inicio</label>
+                            <input type="date" name="fecha_inicio" max="${today}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Médico Prescriptor</label>
+                        <input type="text" name="medico_prescriptor">
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'vacunas') {
+                return `
+                    <div class="form-group">
+                        <label>Nombre de la Vacuna *</label>
+                        <input type="text" name="nombre" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fecha de Aplicación *</label>
+                            <input type="date" name="fecha_aplicacion" max="${today}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Dosis</label>
+                            <input type="text" name="dosis" placeholder="Ej: Primera dosis">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lote</label>
+                            <input type="text" name="lote">
+                        </div>
+                        <div class="form-group">
+                            <label>Próxima Dosis</label>
+                            <input type="date" name="proxima_dosis">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'cirugias') {
+                return `
+                    <div class="form-group">
+                        <label>Nombre de la Cirugía *</label>
+                        <input type="text" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Cirugía *</label>
+                        <input type="date" name="fecha_cirugia" max="${today}" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hospital</label>
+                            <input type="text" name="hospital">
+                        </div>
+                        <div class="form-group">
+                            <label>Cirujano</label>
+                            <input type="text" name="cirujano">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Complicaciones</label>
+                        <textarea name="complicaciones" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'habitos') {
+                return `
+                    <div class="form-group">
+                        <label>Tipo de Hábito</label>
+                        <select name="tipo">
+                            <option value="">Seleccionar...</option>
+                            <option value="Tabaquismo">Tabaquismo</option>
+                            <option value="Alcoholismo">Alcoholismo</option>
+                            <option value="Ejercicio">Ejercicio</option>
+                            <option value="Dieta">Dieta</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea name="descripcion" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Frecuencia</label>
+                        <input type="text" name="frecuencia" placeholder="Ej: 3 veces por semana">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fecha de Inicio</label>
+                            <input type="date" name="fecha_inicio" max="${today}">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Fin</label>
+                            <input type="date" name="fecha_fin">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'antecedentes') {
+                return `
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Parentesco *</label>
+                            <select name="parentesco" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Padre">Padre</option>
+                                <option value="Madre">Madre</option>
+                                <option value="Hermano">Hermano</option>
+                                <option value="Hermana">Hermana</option>
+                                <option value="Abuelo">Abuelo</option>
+                                <option value="Abuela">Abuela</option>
+                                <option value="Tío">Tío</option>
+                                <option value="Tía">Tía</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Enfermedad *</label>
+                            <input type="text" name="enfermedad" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Edad de Diagnóstico</label>
+                            <input type="number" name="edad_diagnostico" min="0" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select name="estado">
+                                <option value="">Seleccionar...</option>
+                                <option value="Vivo">Vivo</option>
+                                <option value="Fallecido">Fallecido</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea name="notas" rows="2"></textarea>
+                    </div>
+                `;
+            } else if (tab === 'archivos') {
+                return `
+                    <div class="form-group">
+                        <label>Archivo *</label>
+                        <input type="file" name="archivo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select name="categoria">
+                            <option value="laboratorio">Laboratorio</option>
+                            <option value="imagen">Imagen/Radiografía</option>
+                            <option value="receta">Receta</option>
+                            <option value="informe">Informe</option>
+                            <option value="otros">Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea name="descripcion" rows="3"></textarea>
+                    </div>
+                `;
+            }
+            
+            return '';
+        }
+
+        async function submitMedicalData(event) {
+            event.preventDefault();
+            
+            const endpoint = currentTab === 'antecedentes' ? 'antecedentes-familiares' : currentTab;
+            const alert = document.getElementById('addDataAlert');
+
+            try {
+                let response;
+                
+                if (currentTab === 'archivos') {
+                    const formData = new FormData(event.target);
+                    response = await fetch(`/pacientes/${currentPatientId}/archivos`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    const formData = new FormData(event.target);
+                    const data = Object.fromEntries(formData.entries());
+                    
+                    response = await fetch(`/pacientes/${currentPatientId}/${endpoint}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert.className = 'alert alert-success';
+                    alert.textContent = 'Información guardada exitosamente';
+                    alert.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        closeAddDataModal();
+                        loadHistoryTab(currentTab);
+                    }, 1500);
+                } else {
+                    alert.className = 'alert alert-error';
+                    alert.textContent = result.message;
+                    alert.style.display = 'block';
+                }
+            } catch (error) {
+                alert.className = 'alert alert-error';
+                alert.textContent = 'Error de conexión';
+                alert.style.display = 'block';
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/logout', { method: 'POST' });
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Error al cerrar sesión:', error);
+            }
+        }
+
+        // Click outside modal to close
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Cargar pacientes al iniciar
+        loadPatients();
+    </script>
+</body>
+</html>
